@@ -464,6 +464,15 @@ private fun PostList(
                 )
             }
         }
+        if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch)
+        {
+            item {
+                ExternalNewsSection(
+                    postsFeed.allPosts, onArticleTapped
+                )
+
+            }
+        }
         if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch) {
             item {
                 PostListPopularSection(
@@ -537,12 +546,31 @@ private fun PostListSimpleSection(
     }
 }
 
+
+@Composable
+private fun ExternalNewsSection(posts: List<Post>, navigateToArticle: (String) -> Unit) {
+    Column {
+        Text(
+            modifier = Modifier.padding(16.dp),
+            text = stringResource(R.string.external_news),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        for (post in posts) {
+            PostCardHistory(post, navigateToArticle)
+        }
+    }
+    Spacer(Modifier.height(16.dp))
+    PostListDivider()
+}
+
+
 /**
  * Horizontal scrolling cards for [PostList]
  *
  * @param posts (state) to display
  * @param navigateToArticle (event) request navigation to Article screen
  */
+
 @Composable
 private fun PostListPopularSection(posts: List<Post>, navigateToArticle: (String) -> Unit) {
     Column {
@@ -696,13 +724,15 @@ private fun HomeTopAppBar(
             }
         },
         actions = {
-            IconButton(onClick = {
-                Toast.makeText(
-                    context,
-                    "Search is not yet implemented in this configuration",
-                    Toast.LENGTH_LONG,
-                ).show()
-            }) {
+            IconButton(
+                onClick = {
+                    Toast.makeText(
+                        context,
+                        "Search is not yet implemented in this configuration",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                },
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
                     contentDescription = stringResource(R.string.cd_search),
