@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -466,6 +467,14 @@ private fun PostList(
         }
         if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch) {
             item {
+                ExternalNewsSection(
+                    postsFeed.allPosts, onArticleTapped,
+                )
+
+            }
+        }
+        if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch) {
+            item {
                 PostListPopularSection(
                     postsFeed.popularPosts, onArticleTapped,
                 )
@@ -537,12 +546,40 @@ private fun PostListSimpleSection(
     }
 }
 
+
+@Composable
+private fun ExternalNewsSection(posts: List<Post>, navigateToArticle: (String) -> Unit) {
+    LazyColumn {
+        item {
+            Text(
+                modifier = Modifier.padding(16.dp),
+                text = stringResource(R.string.external_news),
+                style = MaterialTheme.typography.titleLarge,
+            )
+        }
+        items(posts, key = { it.id }) { post ->
+            PostCardHistory(post, navigateToArticle)
+        }
+
+        item {
+            Spacer(Modifier.height(16.dp))
+            PostListDivider()
+        }
+
+
+    }
+
+
+}
+
+
 /**
  * Horizontal scrolling cards for [PostList]
  *
  * @param posts (state) to display
  * @param navigateToArticle (event) request navigation to Article screen
  */
+
 @Composable
 private fun PostListPopularSection(posts: List<Post>, navigateToArticle: (String) -> Unit) {
     Column {
@@ -696,13 +733,15 @@ private fun HomeTopAppBar(
             }
         },
         actions = {
-            IconButton(onClick = {
-                Toast.makeText(
-                    context,
-                    "Search is not yet implemented in this configuration",
-                    Toast.LENGTH_LONG,
-                ).show()
-            }) {
+            IconButton(
+                onClick = {
+                    Toast.makeText(
+                        context,
+                        "Search is not yet implemented in this configuration",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                },
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
                     contentDescription = stringResource(R.string.cd_search),

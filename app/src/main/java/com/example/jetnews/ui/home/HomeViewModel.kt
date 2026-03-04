@@ -16,18 +16,22 @@
 
 package com.example.jetnews.ui.home
 
+import android.util.Log
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
 import com.example.jetnews.R
 import com.example.jetnews.data.Result
 import com.example.jetnews.data.posts.PostsRepository
+import com.example.jetnews.data.remote.ArticleDto
+import com.example.jetnews.data.remote.NewsRepository
 import com.example.jetnews.model.Post
 import com.example.jetnews.model.PostsFeed
 import com.example.jetnews.utils.ErrorMessage
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -115,6 +119,29 @@ private data class HomeViewModelState(
  * ViewModel that handles the business logic of the Home screen
  */
 class HomeViewModel(private val postsRepository: PostsRepository, preSelectedPostId: String?) : ViewModel() {
+
+    private val repository = NewsRepository()
+
+    private val _articles = MutableStateFlow<List<ArticleDto>>(emptyList())
+    val articles: StateFlow<List<ArticleDto>> = _articles
+
+    init {
+        loadNews()
+    }
+
+    private fun loadNews() {
+        viewModelScope.launch {
+            Log.d("NewsViewModel", "Request started")
+            repository.getTopHeadlines("android")
+                .onSuccess { response ->
+                    _articles.value = response.articles
+                    Log.d("NewsViewModel", "Success: ${response.articles.size} статей")
+                }
+                .onFailure {
+                    Log.e("NewsViewModel", "Error: ${it.message}")
+                }
+        }
+    }
 
     private val viewModelState = MutableStateFlow(
         HomeViewModelState(
