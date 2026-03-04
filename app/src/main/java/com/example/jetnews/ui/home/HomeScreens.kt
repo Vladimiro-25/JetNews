@@ -43,6 +43,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -100,6 +101,7 @@ import androidx.compose.ui.unit.dp
 import com.example.jetnews.R
 import com.example.jetnews.data.Result
 import com.example.jetnews.data.posts.impl.BlockingFakePostsRepository
+import com.example.jetnews.data.remote.ArticleDto
 import com.example.jetnews.model.Post
 import com.example.jetnews.model.PostsFeed
 import com.example.jetnews.ui.article.postContentItems
@@ -237,6 +239,7 @@ fun HomeFeedScreen(
     modifier: Modifier = Modifier,
     searchInput: String = "",
     onSearchInputChanged: (String) -> Unit,
+    externalArticles: List<ArticleDto> = emptyList(),
 ) {
     HomeScreenWithList(
         uiState = uiState,
@@ -249,6 +252,7 @@ fun HomeFeedScreen(
     ) { hasPostsUiState, contentPadding, contentModifier ->
         PostList(
             postsFeed = hasPostsUiState.postsFeed,
+            externalArticles = externalArticles,
             favorites = hasPostsUiState.favorites,
             showExpandedSearch = !showTopAppBar,
             onArticleTapped = onSelectPost,
@@ -433,6 +437,7 @@ private fun PostList(
     showExpandedSearch: Boolean,
     onArticleTapped: (postId: String) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    externalArticles: List<ArticleDto> = emptyList(),
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     state: LazyListState = rememberLazyListState(),
@@ -464,11 +469,27 @@ private fun PostList(
                 )
             }
         }
-        if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch) {
+        if (externalArticles.isNotEmpty() && !showExpandedSearch) {
             item {
-                PostListPopularSection(
-                    postsFeed.popularPosts, onArticleTapped,
+                Text(
+                    modifier = Modifier.padding(16.dp),
+                    text = stringResource(R.string.external_news),
+                    style = MaterialTheme.typography.titleLarge,
                 )
+            }
+            items(externalArticles) { article ->
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(
+                        text = article.title,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = article.source.name,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                PostListDivider()
             }
         }
         if (postsFeed.recentPosts.isNotEmpty()) {
@@ -537,12 +558,40 @@ private fun PostListSimpleSection(
     }
 }
 
+
+@Composable
+private fun ExternalNewsSection(articles: List<ArticleDto>) {
+    Column {
+        Text(
+            modifier = Modifier.padding(16.dp),
+            text = stringResource(R.string.external_news),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        articles.forEach { article ->
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = article.source.name,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
+            PostListDivider()
+        }
+        Spacer(Modifier.height(16.dp))
+    }
+}
+
 /**
  * Horizontal scrolling cards for [PostList]
  *
  * @param posts (state) to display
  * @param navigateToArticle (event) request navigation to Article screen
  */
+
 @Composable
 private fun PostListPopularSection(posts: List<Post>, navigateToArticle: (String) -> Unit) {
     Column {
@@ -696,13 +745,15 @@ private fun HomeTopAppBar(
             }
         },
         actions = {
-            IconButton(onClick = {
-                Toast.makeText(
-                    context,
-                    "Search is not yet implemented in this configuration",
-                    Toast.LENGTH_LONG,
-                ).show()
-            }) {
+            IconButton(
+                onClick = {
+                    Toast.makeText(
+                        context,
+                        "Search is not yet implemented in this configuration",
+                        Toast.LENGTH_LONG,
+                    ).show()
+                },
+            ) {
                 Icon(
                     painter = painterResource(R.drawable.ic_search),
                     contentDescription = stringResource(R.string.cd_search),

@@ -55,5 +55,6 @@
     <string name="cd_navigate_up">Navigate up</string>
     <string name="cd_navigate_home">Navigate to the home screen</string>
     <string name="cd_navigate_interests">Navigate to the interests screen</string>
+    <string name="external_news">External news</string>
 
 </resources>
