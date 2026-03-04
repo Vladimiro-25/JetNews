@@ -25,6 +25,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.example.jetnews.data.remote.ArticleDto
 import com.example.jetnews.ui.article.ArticleScreen
 import com.example.jetnews.ui.home.HomeScreenType.ArticleDetails
 import com.example.jetnews.ui.home.HomeScreenType.Feed
@@ -49,6 +50,7 @@ fun HomeRoute(
 ) {
     // UiState of the HomeScreen
     val uiState by homeViewModel.uiState.collectAsStateWithLifecycle()
+    val externalArticles by homeViewModel.articles.collectAsStateWithLifecycle()
 
     HomeRoute(
         uiState = uiState,
@@ -62,6 +64,7 @@ fun HomeRoute(
         onSearchInputChanged = { homeViewModel.onSearchInputChanged(it) },
         openDrawer = openDrawer,
         snackbarHostState = snackbarHostState,
+        externalArticles = externalArticles
     )
 }
 
@@ -95,6 +98,7 @@ fun HomeRoute(
     onSearchInputChanged: (String) -> Unit,
     openDrawer: () -> Unit,
     snackbarHostState: SnackbarHostState,
+    externalArticles: List<ArticleDto> = emptyList(),
 ) {
     // Construct the lazy list states for the list and the details outside of deciding which one to
     // show. This allows the associated state to survive beyond that decision, and therefore
@@ -141,6 +145,7 @@ fun HomeRoute(
                 homeListLazyListState = homeListLazyListState,
                 snackbarHostState = snackbarHostState,
                 onSearchInputChanged = onSearchInputChanged,
+                externalArticles = externalArticles
             )
         }
 

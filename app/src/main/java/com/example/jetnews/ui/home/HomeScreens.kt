@@ -101,6 +101,7 @@ import androidx.compose.ui.unit.dp
 import com.example.jetnews.R
 import com.example.jetnews.data.Result
 import com.example.jetnews.data.posts.impl.BlockingFakePostsRepository
+import com.example.jetnews.data.remote.ArticleDto
 import com.example.jetnews.model.Post
 import com.example.jetnews.model.PostsFeed
 import com.example.jetnews.ui.article.postContentItems
@@ -238,6 +239,7 @@ fun HomeFeedScreen(
     modifier: Modifier = Modifier,
     searchInput: String = "",
     onSearchInputChanged: (String) -> Unit,
+    externalArticles: List<ArticleDto> = emptyList(),
 ) {
     HomeScreenWithList(
         uiState = uiState,
@@ -250,6 +252,7 @@ fun HomeFeedScreen(
     ) { hasPostsUiState, contentPadding, contentModifier ->
         PostList(
             postsFeed = hasPostsUiState.postsFeed,
+            externalArticles = externalArticles,
             favorites = hasPostsUiState.favorites,
             showExpandedSearch = !showTopAppBar,
             onArticleTapped = onSelectPost,
@@ -434,6 +437,7 @@ private fun PostList(
     showExpandedSearch: Boolean,
     onArticleTapped: (postId: String) -> Unit,
     onToggleFavorite: (String) -> Unit,
+    externalArticles: List<ArticleDto> = emptyList(),
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
     state: LazyListState = rememberLazyListState(),
@@ -465,19 +469,27 @@ private fun PostList(
                 )
             }
         }
-        if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch) {
+        if (externalArticles.isNotEmpty() && !showExpandedSearch) {
             item {
-                ExternalNewsSection(
-                    postsFeed.allPosts, onArticleTapped,
+                Text(
+                    modifier = Modifier.padding(16.dp),
+                    text = stringResource(R.string.external_news),
+                    style = MaterialTheme.typography.titleLarge,
                 )
-
             }
-        }
-        if (postsFeed.popularPosts.isNotEmpty() && !showExpandedSearch) {
-            item {
-                PostListPopularSection(
-                    postsFeed.popularPosts, onArticleTapped,
-                )
+            items(externalArticles) { article ->
+                Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                    Text(
+                        text = article.title,
+                        style = MaterialTheme.typography.titleSmall,
+                    )
+                    Spacer(Modifier.height(4.dp))
+                    Text(
+                        text = article.source.name,
+                        style = MaterialTheme.typography.bodySmall,
+                    )
+                }
+                PostListDivider()
             }
         }
         if (postsFeed.recentPosts.isNotEmpty()) {
@@ -548,30 +560,30 @@ private fun PostListSimpleSection(
 
 
 @Composable
-private fun ExternalNewsSection(posts: List<Post>, navigateToArticle: (String) -> Unit) {
-    LazyColumn {
-        item {
-            Text(
-                modifier = Modifier.padding(16.dp),
-                text = stringResource(R.string.external_news),
-                style = MaterialTheme.typography.titleLarge,
-            )
-        }
-        items(posts, key = { it.id }) { post ->
-            PostCardHistory(post, navigateToArticle)
-        }
-
-        item {
-            Spacer(Modifier.height(16.dp))
+private fun ExternalNewsSection(articles: List<ArticleDto>) {
+    Column {
+        Text(
+            modifier = Modifier.padding(16.dp),
+            text = stringResource(R.string.external_news),
+            style = MaterialTheme.typography.titleLarge,
+        )
+        articles.forEach { article ->
+            Column(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                Text(
+                    text = article.title,
+                    style = MaterialTheme.typography.titleSmall,
+                )
+                Spacer(Modifier.height(4.dp))
+                Text(
+                    text = article.source.name,
+                    style = MaterialTheme.typography.bodySmall,
+                )
+            }
             PostListDivider()
         }
-
-
+        Spacer(Modifier.height(16.dp))
     }
-
-
 }
-
 
 /**
  * Horizontal scrolling cards for [PostList]
