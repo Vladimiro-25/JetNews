@@ -8,7 +8,7 @@ import retrofit2.Retrofit
 object RetrofitInstance {
 
     private val json = Json {
-        ignoreUnknownKeys = true  // игнорирует поля которых нет в DTO
+        ignoreUnknownKeys = true
     }
 
     val api: NewsApiService by lazy {
